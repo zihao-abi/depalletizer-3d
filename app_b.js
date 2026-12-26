@@ -176,52 +176,59 @@ function makePlate(dir) {
 
 /* ===== 隔板夹（后对中装置横梁上的两套上下夹头，中心距 323 mm；固定在推送站横向输送装置上，不随夹瓶车移动；原点 = 隔板高度中心） ===== */
 (function buildGrip() {
+  // clamp assembly per catalog 048: beam 780 wide + two slide blocks on guide rods; 2 clamp brackets (pitch 323) + center block;
+  // 3 cylinders along X under the beam front; each clamp has upper and lower jaw (rubber pads on plate top/bottom)
   const g = defPart('grip', { cam: [-2100, 3000, 1900, -560, 2700, 0] });
   R.jawU = []; R.jawD = []; R.gripRodU = []; R.gripRodD = [];
-  // 后对中装置支架：顶部横梁架在推送站两侧导轨梁（z=±690）上，两根立柱把夹头横梁吊/撑在中间
-  box(g, 90, 50, 1420, MAT.steel, -130, 995, 0);                     // 顶部横梁（跨在两侧导轨梁上）
   for (const sz of [-1, 1]) {
-    box(g, 180, 44, 220, MAT.steelDark, -160, 1000, sz * 690);       // 固定耳座（压在导轨梁顶面）
-    box(g, 60, 750, 96, MAT.steel, -90, 595, sz * 300);              // 立柱（顶接横梁、下接夹头横梁）
-    strut(g, [-80, 300, sz * 300], [-130, 960, sz * 640], 64, MAT.steel);  // 斜撑
-    box(g, 140, 120, 90, MAT.blue, -60, 660, sz * 300);              // 后对中装置推动气缸（沿 X 顶紧垛）
-    cyl(g, 22, 22, 120, MAT.steelHi, -135, 660, sz * 300, 'x');
+    cyl(g, 17, 17, 430, MAT.steelHi, -180, 175, sz * 390, 'x');
+    box(g, 60, 92, 86, MAT.steelDark, -392, 175, sz * 390);
+    cyl(g, 21, 21, 14, MAT.steelDark, 40, 175, sz * 390, 'x');
+    box(g, 96, 98, 84, MAT.steelDark, -95, 175, sz * 390);
+    for (const dy of [-1, 1]) for (const dz of [-1, 1])
+      cyl(g, 9, 9, 8, MAT.steelHi, -46, 175 + dy * 28, sz * 390 + dz * 22, 'x');
   }
-  // 夹头横梁沿瓶垛宽度方向（Z），总宽 780（与图册 048 一致）
-  box(g, 56, 78, 780, MAT.steel, -70, 160, 0);                       // 夹头横梁（总宽 780）
-  box(g, 76, 16, 820, MAT.steelDark, -70, 207, 0);                   // 横梁上盖板
-  for (const sz of [-1, 1]) box(g, 110, 44, 96, MAT.steelDark, -25, 300, sz * 300);  // 立柱加强耳板
-  // 两套夹头：每套 = 门形支架 + 上气缸/上夹头 + 下气缸/下夹头（夹住隔板后缘的上下表面）
+  box(g, 64, 54, 780, MAT.steel, -95, 175, 0);
+  box(g, 46, 12, 800, MAT.steelDark, -95, 208, 0);
+  box(g, 124, 96, 124, MAT.steel, -95, 236, 0);
+  for (const dy of [-1, 1]) for (const dz of [-1, 1])
+    cyl(g, 10, 10, 10, MAT.steelHi, -29, 236 + dy * 34, dz * 34, 'x');
+  cyl(g, 30, 30, 34, MAT.steelDark, -18, 236, 0, 'x');
+  cyl(g, 17, 17, 12, MAT.steelHi, -1, 236, 0, 'x');
+  box(g, 46, 82, 82, MAT.steelDark, -24, 112, 0);
+  cyl(g, 33, 33, 230, MAT.blue, 112, 112, 0, 'x');
+  cyl(g, 25, 25, 14, MAT.steelDark, 232, 112, 0, 'x');
+  cyl(g, 14, 14, 86, MAT.steelHi, 280, 112, 0, 'x');
+  box(g, 44, 46, 44, MAT.steelDark, 328, 112, 0);
+  cyl(g, 12, 12, 56, MAT.steelHi, 328, 112, 0, 'z');
+  for (const sz of [-1, 1]) cyl(g, 19, 19, 22, MAT.steelHi, -24, 112, sz * 52, 'z');
   for (const sz of [-1, 1]) {
-    const z0 = sz * 161.5;                                           // 两夹头中心距 323
-    box(g, 28, 480, 132, MAT.steel, -100, 90, z0);                   // 门形立板
-    box(g, 190, 24, 132, MAT.steel, 0, 318, z0);                     // 上横臂
-    box(g, 190, 24, 132, MAT.steel, 0, -138, z0);                    // 下横臂
-    for (const sx of [-1, 1]) box(g, 24, 54, 18, MAT.steelDark, 80, 318, z0 + sx * 52, { noShadow: true });
-    // 上气缸（压下夹头）
-    box(g, 68, 16, 68, MAT.steelDark, 24, 334, z0);
-    cyl(g, 27, 27, 138, MAT.blue, 24, 262, z0, null, 18);
-    cyl(g, 24, 24, 30, MAT.steelDark, 24, 300, z0, null, 16);
-    // 下气缸（顶起夹头）
-    box(g, 68, 16, 68, MAT.steelDark, 24, -154, z0);
-    cyl(g, 27, 27, 138, MAT.blue, 24, -84, z0, null, 18);
-    cyl(g, 24, 24, 30, MAT.steelDark, 24, -122, z0, null, 16);
-    // 上夹头（Group，position.y 随开合移动）：杠杆 + 压板 + 橡胶垫
+    const z0 = sz * 161.5;
+    box(g, 110, 30, 96, MAT.steel, -95, 224, z0);
+    for (const e of [-1, 1]) box(g, 62, 76, 16, MAT.steel, -95, 272, z0 + e * 30);
+    cyl(g, 28, 28, 74, MAT.steelHi, -95, 274, z0, 'z');
+    for (const e of [-1, 1]) cyl(g, 11, 11, 6, MAT.steelDark, -95, 274, z0 + e * 38, 'z');
+    for (const e of [-1, 1]) box(g, 38, 148, 14, MAT.steel, -18, 74, z0 + e * 36);
+    cyl(g, 26, 26, 60, MAT.steelHi, -18, 0, z0, 'z');
+    box(g, 40, 76, 76, MAT.steelDark, -52, 112, z0);
+    cyl(g, 32, 32, 150, MAT.blue, 32, 112, z0, 'x');
+    cyl(g, 25, 25, 14, MAT.steelDark, 112, 112, z0, 'x');
+    cyl(g, 13, 13, 54, MAT.steelHi, 145, 112, z0, 'x');
+    box(g, 46, 42, 46, MAT.steelDark, 178, 112, z0);
+    cyl(g, 11, 11, 54, MAT.steelHi, 178, 112, z0, 'z');
+    for (const e of [-1, 1]) cyl(g, 19, 19, 22, MAT.steelHi, -52, 112, z0 + e * 52, 'z');
     const ju = new T.Group(); ju.position.set(0, 0, z0); g.add(ju);
-    box(ju, 150, 20, 112, MAT.steel, 8, 0, 0);
-    box(ju, 104, 14, 92, MAT.rubber, 24, -17, 0);
-    box(ju, 46, 34, 60, MAT.steelDark, -40, 16, 0);                  // 气缸推杆连接座
-    cyl(ju, 38, 38, 34, MAT.steelHi, 24, 15, 0, null, 18);           // 压紧铰座
+    box(ju, 190, 22, 100, MAT.steel, 36, 0, 0);
+    box(ju, 58, 34, 62, MAT.steelDark, -48, 0, 0);
+    box(ju, 108, 14, 92, MAT.rubber, 74, -17, 0);
+    box(ju, 116, 18, 96, MAT.steelDark, 74, 12, 0);
     R.jawU.push(ju);
-    // 下夹头（镜像）
     const jd = new T.Group(); jd.position.set(0, 0, z0); g.add(jd);
-    box(jd, 150, 20, 112, MAT.steel, 8, 0, 0);
-    box(jd, 104, 14, 92, MAT.rubber, 24, 17, 0);
-    box(jd, 46, 34, 60, MAT.steelDark, -40, -16, 0);
+    box(jd, 190, 22, 100, MAT.steel, 36, 0, 0);
+    box(jd, 58, 34, 62, MAT.steelDark, -48, 0, 0);
+    box(jd, 108, 14, 92, MAT.rubber, 74, 17, 0);
+    box(jd, 116, 18, 96, MAT.steelDark, 74, -12, 0);
     R.jawD.push(jd);
-    // 气缸推杆（长度随开合改变，见 applyScene）
-    const ru = box(g, 18, 1, 18, MAT.steelHi, 24, 0, z0); R.gripRodU.push(ru);
-    const rd = box(g, 18, 1, 18, MAT.steelHi, 24, 0, z0); R.gripRodD.push(rd);
   }
   R.gGrip = g;
 })();

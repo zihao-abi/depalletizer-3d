@@ -369,8 +369,6 @@ function applyScene() {
   for (let i = 0; i < 2; i++) {
     const jy = dy + 19;
     R.jawU[i].position.y = jy; R.jawD[i].position.y = -jy;
-    const lu = Math.max(8, 160 - jy); R.gripRodU[i].scale.y = lu; R.gripRodU[i].position.y = 193 - lu / 2;
-    const ld = Math.max(8, jy + 18); R.gripRodD[i].scale.y = ld; R.gripRodD[i].position.y = -15 - ld / 2;
   }
   for (const sz of [-1, 1]) R.gWall[sz].position.z = sz * (S.palZ / 2 + 10 + 130 * (1 - S.wall));
   R.gGate.rotation.z = -1.34 * S.gate;
