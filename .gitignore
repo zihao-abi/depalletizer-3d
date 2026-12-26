@@ -1,0 +1,5 @@
+shots/
+.edge_cdp_*/
+*.bak
+app_check.js
+__pycache__/

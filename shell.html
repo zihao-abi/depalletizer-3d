@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AS1H 卸瓶垛机 3D · V1</title>
+<style>/*__CSS__*/</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <h1>卸瓶垛机</h1>
+  <span class="sub">AS1H 散瓶卸垛机（推式 · 升降垛盘）· 3D</span>
+  <span class="badge">BL4/5/6 线 · 广东轻工机械二厂 · 5 万瓶/时</span>
+  <div class="hint">拖拽旋转 · 滚轮缩放 · 右键平移 · 悬停高亮识别部件 · 点击部件看详情 · 双击回到当前视角</div>
+</header>
+
+<div class="toolbar">
+  <div class="tgroup"><span class="lbl">视角</span>
+    <button class="btn on" data-view="all">全景</button>
+    <button class="btn" data-view="main">主机</button>
+    <button class="btn" data-view="car">夹瓶车</button>
+    <button class="btn" data-view="out">出瓶台</button>
+    <button class="btn" data-view="robot">机械手·隔板仓</button>
+    <button class="btn" data-view="conv">输垛带</button>
+    <button class="btn" data-view="palletmag">垛盘仓</button>
+    <button class="btn" data-view="top">俯视</button>
+    <button class="btn" data-view="cab">电柜</button>
+    <button class="btn" id="hmiBtn">HMI 触摸屏</button>
+  </div>
+  <div class="sep"></div>
+  <div class="tgroup">
+    <button class="btn" id="playBtn">⏸ 暂停</button><span class="lbl">速度</span>
+    <button class="btn on" data-speed="1">×1</button>
+    <button class="btn" data-speed="0.35">×0.35</button>
+    <button class="btn" data-speed="0.12">×0.12</button>
+  </div>
+  <div class="sep"></div>
+  <div class="tgroup"><span class="lbl">显示</span>
+    <button class="btn" id="tXray">透视</button>
+    <button class="btn on" id="tLabels">标签</button>
+    <button class="btn" id="tCabDoor">开电柜门</button>
+    <button class="btn" id="tDemo">演示模式</button>
+  </div>
+  <div class="sep"></div>
+  <div class="tgroup"><span class="lbl">瓶型（HMI 类型）</span>
+    <select class="btn" id="skuSel"></select>
+  </div>
+</div>
+
+<div class="workspace">
+  <div class="stage">
+    <div id="view3d"></div>
+    <div id="labels"></div>
+    <div id="hovertip"></div>
+    <div class="hud">
+      <div class="row">当前阶段：<b id="hudStage" class="hi">—</b>　周期 <b id="hudTime">0.0s</b></div>
+      <div class="row">提升叉：<b id="hudLift">—</b>　夹瓶车：<b id="hudCar">—</b>　层扫描：<b id="hudScan">—</b></div>
+      <div class="row">货层：<b id="hudLayer">—</b>　隔板夹：<b id="hudGrip">—</b>　对中墙：<b id="hudWall">—</b></div>
+      <div class="row">当前瓶型：<b id="hudSku">—</b></div>
+    </div>
+    <div class="corner">数据来源：BL5/BL6 卸瓶垛说明书（246 页）· AS1H 培训 PPT · 广二轻培训 PPT<br>· SKU 参数读自 STEP7 工程 DB200~DB212 · HMI 画面 1:1 取自 TIA V19 导出 XML</div>
+  </div>
+  <aside class="detail">
+    <h2><span>部件详情</span><span style="color:var(--dim);font-weight:400;font-size:10px">单部件 3D · 自动旋转</span></h2>
+    <div id="mini3d"><div class="tip">已选部件</div></div>
+    <div id="detailBody"><div class="empty">点击 3D 场景中的部件，或点击上方视角按钮 / 标签查看部件说明。<br><br>V1 已建：底架、提升立柱、平衡重块、提升装置、提升叉、推送站、感应气缸（层扫描）、夹瓶车、夹瓶架夹板、隔板夹、侧对中墙、停止墙/垛盘挡板、出瓶台、隔板机械手、隔板仓、输垛带 TP19–TP23、垛盘仓、电柜与 HMI。</div></div>
+  </aside>
+</div>
+
+<div class="bottom">
+  <div class="bhead"><span>工艺时间轴（单托盘循环 · 逐层卸垛）</span><span class="note" id="tlNote">白色游标为该托盘循环中的当前位置，点阶段条可直接跳转</span></div>
+  <div class="tlwrap">
+    <div class="stagebar" id="stagebar"></div>
+    <div class="ticks" id="ticks"></div>
+  </div>
+  <div class="legend">
+    <span><i style="background:#38bdf8"></i>提升叉升降</span>
+    <span><i style="background:#f59e0b"></i>夹瓶车推送</span>
+    <span><i style="background:#34d399"></i>夹板夹紧/松开</span>
+    <span><i style="background:#a78bfa"></i>隔板机械手</span>
+    <span><i style="background:#fb7185"></i>对中墙/隔板夹</span>
+    <span><i style="background:#facc15"></i>垛盘挡板/输垛带</span>
+    <span><i style="background:#f472b6"></i>出瓶台/输瓶</span>
+    <span><i style="background:#64748b"></i>层扫描感应板</span>
+  </div>
+</div>
+</div>
+
+<div id="hmiModal"><div class="hmicard">
+  <div class="hmihead">
+    <b>10-0 操作面板 · SIMATIC HMI TP1200 Comfort</b>
+    <span class="hmitag">TIA Portal V19 工程导出画面复刻 · 1280×800 · 44 个画面</span>
+    <span class="hmicos"></span>
+    <select id="hmiSel" title="选择画面"></select>
+    <button id="hmiExtra" title="把当前瓶型的 STEP7 DB 数据填入调整位置画面">填入当前瓶型数据</button>
+    <button id="hmiLang" title="切换画面语言（中文 / English）">EN</button>
+    <button id="closeHmi">关闭 ✕</button>
+  </div>
+  <div class="hmibezel"><div id="hmiViewport"><div id="hmiStage"></div></div></div>
+  <div class="hmihint">画面由 TIA Portal V19 导出的 44 个 HMI 画面 XML 直接渲染（位置 / 颜色 / 字体 / 3D 边框 / 图片 / 文字均取自工程，不是手绘仿制）；画面里的按钮按其真实的切换画面功能生效（底部返回键、功能页图标等），也可用右上角下拉直接选画面。右上角 Language 图标可切中/英/德。两个联动彩蛋：①「选择类型」里点任一类型行的蓝色数值格 → 3D 场景切换到该瓶型；②「调整位置」点「填入当前瓶型数据」→ 把当前瓶型的 STEP7 DB 设定值填进「实际」列。</div>
+</div></div>
+
+<script>/*__THREE__*/</script>
+<script>/*__HMI__*/</script>
+<script>/*__APP__*/</script>
+</body>
+</html>
